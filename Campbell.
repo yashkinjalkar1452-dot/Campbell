@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ding Dong</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #fafafa; }
+        .header { background: #fff; border-bottom: 1px solid #dbdbdb; padding: 10px; text-align: center; font-size: 24px; font-weight: bold; }
+        .upload { position: fixed; bottom: 20px; right: 20px; background: #0095f6; color: white; border: none; border-radius: 50%; width: 56px; height: 56px; font-size: 24px; cursor: pointer; }
+        .feed { max-width: 600px; margin: 60px auto 80px; }
+        .post { background: white; margin-bottom: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .post-header { padding: 12px; display: flex; align-items: center; }
+        .post-header img { width: 32px; height: 32px; border-radius: 50%; margin-right: 12px; }
+        .post-img { width: 100%; height: 400px; object-fit: cover; }
+        .post-actions { padding: 12px; }
+        .action-btn { background: none; border: none; font-size: 24px; cursor: pointer; margin-right: 16px; }
+        .action-btn.liked { color: #ed4956; }
+        .likes { font-weight: bold; margin: 8px 0; }
+        .comments { padding: 0 12px 12px; }
+        .comment-input { width: 100%; border: none; padding: 8px; font-size: 14px; }
+        .comment { padding: 4px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">Ding Dong</div>
+    <div class="feed" id="feed"></div>
+    <button class="upload" onclick="openUpload()">+</button>
+
+    <script>
+        let posts = [
+            { id: 1, user: 'user1', img: 'https://source.unsplash.com/600x400/?nature', caption: 'Beautiful sunset 🌅', likes: 42, comments: ['Nice!', 'Wow'] },
+            { id: 2, user: 'user2', img: 'https://source.unsplash.com/600x400/?city', caption: 'City lights at night ✨', likes: 127, comments: ['Stunning', 'Where?'] }
+        ];
+
+        function renderPosts() {
+            const feed = document.getElementById('feed');
+            feed.innerHTML = posts.map(post => `
+                <div class="post">
+                    <div class="post-header">
+                        <img src="https://source.unsplash.com/32x32/?portrait" alt="${post.user}">
+                        <span>${post.user}</span>
+                    </div>
+                    <img class="post-img" src="${post.img}" alt="Post">
+                    <div class="post-actions">
+                        <button class="action-btn" onclick="toggleLike(${post.id})">❤️</button>
+                        <button class="action-btn">💬</button>
+                    </div>
+                    <div class="likes">${post.likes} likes</div>
+                    <div class="comments">
+                        <strong>${post.user}</strong> ${post.caption}
+                        ${post.comments.map(c => `<div class="comment"><strong>user:</strong> ${c}</div>`).join('')}
+                        <input class="comment-input" placeholder="Add a comment..." onkeypress="addComment(${post.id}, event)">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleLike(id) {
+            const post = posts.find(p => p.id === id);
+            post.likes += post.likes % 2 ? -1 : 1; // Toggle even/odd for demo
+            renderPosts();
+        }
+
+        function addComment(id, event) {
+            if (event.key === 'Enter') {
+                const input = event.target;
+                const post = posts.find(p => p.id === id);
+                post.comments.push(input.value);
+                input.value = '';
+                renderPosts();
+            }
+        }
+
+        function openUpload() {
+            const imgUrl = prompt('Enter image URL (or use Unsplash):');
+            if (imgUrl) {
+                const caption = prompt('Caption:');
+                posts.unshift({ id: Date.now(), user: 'You', img: imgUrl, caption, likes: 0, comments: [] });
+                renderPosts();
+            }
+        }
+
+        renderPosts();
+    </script>
+</body>
+</html>
